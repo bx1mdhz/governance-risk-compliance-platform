@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}{{ t.title }}{% endblock %}
+{% block content %}<h1>{{ t.title }}</h1><p>{{ t.detail }}</p>
+<table><tr><th>Source</th><td>{{ t.source_type }}{% if t.source_id %} #{{ t.source_id }}{% endif %}</td>
+<th>Priority</th><td><span class="badge {{ t.priority }}">{{ t.priority }}</span></td></tr>
+<tr><th>Status</th><td><span class="badge {{ t.status }}">{{ t.status }}</span>
+{% if overdue %} <span class="badge overdue">overdue</span>{% endif %}</td>
+<th>Assignee</th><td>{{ t.assignee or 'unassigned' }}</td></tr>
+<tr><th>Due</th><td>{{ t.due_date or '—' }}</td><th>Closed</th><td>{{ t.closed_at or '—' }}</td></tr></table>
+{% if transitions %}<h2>Change status</h2>
+<form class="inline" method="post"><select name="status">
+{% for s in transitions %}<option>{{ s }}</option>{% endfor %}</select>
+<button type="submit">Move</button></form>{% endif %}{% endblock %}

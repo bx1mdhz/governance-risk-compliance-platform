@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}{{ r.title }}{% endblock %}
+{% block content %}<h1>{{ r.title }}</h1><p>{{ r.description }}</p>
+<table><tr><th>Category</th><td>{{ r.category }}</td><th>Status</th>
+<td><span class="badge {{ r.status }}">{{ r.status }}</span></td></tr>
+<tr><th>Inherent</th><td>{{ r.likelihood }}×{{ r.impact }} = {{ r.inherent_score }} ({{ r.inherent_level }})</td>
+<th>Residual</th><td>{{ r.residual_likelihood }}×{{ r.residual_impact }} = {{ r.residual_score }} ({{ r.residual_level }})</td></tr>
+<tr><th>Treatment</th><td>{{ r.treatment }}</td><th>Owner</th><td>{{ r.owner or 'unassigned' }}</td></tr>
+<tr><th>Review date</th><td>{{ r.review_date or '—' }}</td><td></td><td></td></tr></table>
+{% if transitions %}<h2>Change status</h2>
+<form class="inline" method="post"><input type="hidden" name="action" value="status">
+<select name="status">{% for s in transitions %}<option>{{ s }}</option>{% endfor %}</select>
+<button type="submit">Move</button></form>{% endif %}
+<h2>Mitigating controls</h2>
+<table><tr><th>Framework</th><th>Code</th><th>Title</th><th>Status</th><th>Effectiveness</th><th></th></tr>
+{% for c in controls %}<tr><td>{{ c.framework_code }}</td><td>{{ c.code }}</td>
+<td><a href="{{ url_for('control_detail', control_id=c.id) }}">{{ c.title }}</a></td>
+<td><span class="badge {{ c.implementation_status }}">{{ c.implementation_status }}</span></td>
+<td>{{ c.effectiveness }}</td>
+<td><form method="post"><input type="hidden" name="action" value="unlink_control">
+<input type="hidden" name="control_id" value="{{ c.id }}">
+<button class="danger" type="submit">Unlink</button></form></td></tr>{% endfor %}</table>
+<form class="inline" method="post"><input type="hidden" name="action" value="link_control">
+<select name="control_id">{% for c in all_controls %}
+<option value="{{ c.id }}">{{ c.framework_code }} {{ c.code }} — {{ c.title }}</option>{% endfor %}</select>
+<select name="effectiveness"><option>low</option><option selected>medium</option><option>high</option></select>
+<button type="submit">Link control</button></form>{% endblock %}

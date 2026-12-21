@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block content %}<h1>Reports &amp; exports</h1>
+<p><a href="{{ url_for('report_markdown') }}">Download Markdown report</a></p>
+<ul>{% for kind in kinds %}<li><a href="{{ url_for('report_csv', kind=kind) }}">{{ kind }}.csv</a></li>{% endfor %}</ul>
+<h2>Markdown report preview</h2><pre>{{ report }}</pre>{% endblock %}

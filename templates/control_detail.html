@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block title %}{{ c.code }}{% endblock %}
+{% block content %}<h1>{{ c.framework_code }} {{ c.code }} — {{ c.title }}</h1>
+<p>{{ c.description }}</p>
+<table><tr><th>Category</th><td>{{ c.category }}</td><th>Status</th>
+<td><span class="badge {{ c.implementation_status }}">{{ c.implementation_status }}</span></td></tr>
+<tr><th>Priority</th><td>{{ c.priority }}</td><th>Maturity</th><td>{{ c.maturity }}/5</td></tr>
+<tr><th>Owner</th><td>{{ c.owner or 'unassigned' }}</td><th>Test frequency</th><td>{{ c.test_frequency }}</td></tr>
+<tr><th>Last tested</th><td>{{ c.last_tested_date or '—' }}</td><th>Next review</th><td>{{ c.next_review_date or '—' }}</td></tr></table>
+{% if transitions %}<h2>Change status</h2>
+<form class="inline" method="post"><input type="hidden" name="action" value="status">
+<select name="status">{% for s in transitions %}<option>{{ s }}</option>{% endfor %}</select>
+<button type="submit">Move</button></form>{% endif %}
+<h2>Linked risks</h2>
+<table><tr><th>Risk</th><th>Residual</th><th>Level</th><th>Effectiveness</th><th></th></tr>
+{% for r in risks %}<tr><td><a href="{{ url_for('risk_detail', risk_id=r.id) }}">{{ r.title }}</a></td>
+<td>{{ r.residual_score }}</td><td><span class="badge {{ r.residual_level }}">{{ r.residual_level }}</span></td>
+<td>{{ r.effectiveness }}</td><td><form method="post"><input type="hidden" name="action" value="unlink_risk">
+<input type="hidden" name="risk_id" value="{{ r.id }}"><button class="danger" type="submit">Unlink</button></form></td></tr>{% endfor %}</table>
+<form class="inline" method="post"><input type="hidden" name="action" value="link_risk">
+<select name="risk_id">{% for r in all_risks %}<option value="{{ r.id }}">{{ r.title }}</option>{% endfor %}</select>
+<select name="effectiveness"><option>low</option><option selected>medium</option><option>high</option></select>
+<button type="submit">Link risk</button></form>
+<h2>Evidence</h2>
+<table><tr><th>Title</th><th>Type</th><th>Collected</th><th>Expiry</th><th>Status</th></tr>
+{% for e in evidence %}<tr><td>{{ e.title }}</td><td>{{ e.evidence_type }}</td>
+<td>{{ e.collected_date }}</td><td>{{ e.expiry_date }}</td>
+<td><span class="badge {{ e.status }}">{{ e.status }}</span></td></tr>{% endfor %}</table>
+<h3>Add evidence</h3>
+<form class="form" method="post"><input type="hidden" name="action" value="add_evidence">
+<label>Title <input name="title" required></label>
+<label>Type <select name="evidence_type">{% for t in evidence_types %}<option>{{ t }}</option>{% endfor %}</select></label>
+<label>Reference <input name="reference"></label>
+<label>Collected <input name="collected_date" type="date"></label>
+<label>Expiry <input name="expiry_date" type="date"></label>
+<label>Owner <input name="owner"></label>
+<button type="submit">Add evidence</button></form>{% endblock %}

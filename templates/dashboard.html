@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}<h1>GRC Dashboard</h1>
+<div class="cards">
+<div class="card"><span>Posture score</span><strong>{{ m.posture.score }}/100</strong><em>grade {{ m.posture.grade }}</em></div>
+<div class="card"><span>Compliance</span><strong>{{ m.posture.compliance if m.posture.compliance is not none else 'n/a' }}%</strong><em>{{ m.controls }} controls</em></div>
+<div class="card"><span>Policy health</span><strong>{{ m.posture.policy_health if m.posture.policy_health is not none else 'n/a' }}%</strong><em>{{ m.policies_overdue }} overdue review(s)</em></div>
+<div class="card"><span>Evidence freshness</span><strong>{{ m.posture.evidence_freshness }}%</strong><em>{{ m.evidence_expired }} expired</em></div>
+<div class="card"><span>Risk health</span><strong>{{ m.posture.risk_health }}%</strong><em>{{ m.risks_open }} open risks</em></div>
+<div class="card"><span>Open tasks</span><strong>{{ m.tasks_open }}</strong><em>{{ m.tasks_overdue }} overdue</em></div>
+</div>
+<h2>Framework compliance</h2>
+<table><tr><th>Code</th><th>Framework</th><th>Controls</th><th>Implemented</th><th>Compliance</th><th>Maturity</th><th>Grade</th></tr>
+{% for s in m.framework_scores %}<tr><td>{{ s.code }}</td><td>{{ s.name }}</td><td>{{ s.controls }}</td>
+<td>{{ s.implemented }}</td><td>{{ s.compliance }}%</td><td>{{ s.maturity }}/5</td><td>{{ s.grade }}</td></tr>{% endfor %}</table>
+<div class="grid"><section><h2>Top open risks (residual)</h2>
+<table><tr><th>Risk</th><th>Residual</th><th>Level</th></tr>
+{% for r in risks %}<tr><td><a href="{{ url_for('risk_detail', risk_id=r.id) }}">{{ r.title }}</a></td>
+<td>{{ r.residual_score }}</td><td><span class="badge {{ r.residual_level }}">{{ r.residual_level }}</span></td></tr>{% endfor %}</table></section>
+<section><h2>Overdue tasks</h2>
+{% if overdue %}<table><tr><th>Task</th><th>Priority</th><th>Due</th></tr>
+{% for t in overdue %}<tr class="overdue"><td><a href="{{ url_for('task_detail', task_id=t.id) }}">{{ t.title }}</a></td>
+<td><span class="badge {{ t.priority }}">{{ t.priority }}</span></td><td>{{ t.due_date }}</td></tr>{% endfor %}</table>
+{% else %}<p>No overdue tasks. 🎉</p>{% endif %}
+<h2>Evidence expiring ≤30 days</h2>
+{% if expiring %}<ul>{% for e in expiring %}<li>{{ e.title }} — expires {{ e.expiry_date }}</li>{% endfor %}</ul>
+{% else %}<p>Nothing expiring soon.</p>{% endif %}</section></div>
+<h2>Recent activity</h2><ul>{% for a in audit %}<li>{{ a.ts }} — {{ a.action }} {{ a.detail }}</li>{% endfor %}</ul>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Frameworks{% endblock %}
+{% block content %}<h1>Compliance frameworks</h1>
+<table><tr><th>Code</th><th>Name</th><th>Version</th><th>Status</th><th>Owner</th><th>Controls</th><th>Compliance</th><th>Grade</th></tr>
+{% for s in scores %}<tr><td>{{ s.code }}</td><td><a href="{{ url_for('framework_detail', framework_id=s.framework_id) }}">{{ s.name }}</a></td>
+<td></td><td>active</td><td></td><td>{{ s.controls }}</td><td>{{ s.compliance }}%</td><td>{{ s.grade }}</td></tr>{% endfor %}
+{% for f in frameworks if f.status != 'active' %}<tr><td>{{ f.code }}</td>
+<td><a href="{{ url_for('framework_detail', framework_id=f.id) }}">{{ f.name }}</a></td>
+<td>{{ f.version }}</td><td>{{ f.status }}</td><td>{{ f.owner }}</td><td colspan="3"></td></tr>{% endfor %}</table>
+<h2>Add framework</h2>
+<form class="form" method="post">
+<label>Code <input name="code" required placeholder="ISO27001"></label>
+<label>Name <input name="name" required></label>
+<label>Version <input name="version"></label>
+<label>Owner <input name="owner"></label>
+<label>Description <input name="description"></label>
+<button type="submit">Add framework</button></form>{% endblock %}

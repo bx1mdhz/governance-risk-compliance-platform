@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Risk register{% endblock %}
+{% block content %}<h1>Risk register</h1>
+<h2>Residual risk heatmap (likelihood × impact, open risks)</h2>
+<table class="heat"><tr><th>L \ I</th>{% for i in range(1,6) %}<th>{{ i }}</th>{% endfor %}</tr>
+{% for l in range(5,0,-1) %}<tr><th>{{ l }}</th>{% for i in range(1,6) %}
+{% set score = l*i %}<td class="lvl-{{ 'critical' if score>=15 else 'high' if score>=10 else 'medium' if score>=5 else 'low' }}">{{ heatmap[(l,i)] or '' }}</td>
+{% endfor %}</tr>{% endfor %}</table>
+<table><tr><th>Risk</th><th>Category</th><th>Status</th><th>Treatment</th><th>Inherent</th><th>Residual</th><th>Level</th><th>Owner</th><th>Review</th></tr>
+{% for r in risks %}<tr><td><a href="{{ url_for('risk_detail', risk_id=r.id) }}">{{ r.title }}</a></td>
+<td>{{ r.category }}</td><td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+<td>{{ r.treatment }}</td><td>{{ r.inherent_score }}</td><td>{{ r.residual_score }}</td>
+<td><span class="badge {{ r.residual_level }}">{{ r.residual_level }}</span></td>
+<td>{{ r.owner }}</td><td>{{ r.review_date }}</td></tr>{% endfor %}</table>
+<h2>Add risk</h2>
+<form class="form" method="post">
+<label>Title <input name="title" required></label>
+<label>Category <select name="category">{% for cat in categories %}<option>{{ cat }}</option>{% endfor %}</select></label>
+<label>Likelihood 1–5 <input name="likelihood" type="number" min="1" max="5" value="3"></label>
+<label>Impact 1–5 <input name="impact" type="number" min="1" max="5" value="3"></label>
+<label>Residual likelihood <input name="residual_likelihood" type="number" min="1" max="5" value="2"></label>
+<label>Residual impact <input name="residual_impact" type="number" min="1" max="5" value="2"></label>
+<label>Treatment <select name="treatment">{% for t in treatments %}<option>{{ t }}</option>{% endfor %}</select></label>
+<label>Owner <input name="owner"></label>
+<label>Review date <input name="review_date" type="date"></label>
+<label>Description <input name="description"></label>
+<button type="submit">Add risk</button></form>{% endblock %}

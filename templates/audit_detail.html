@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}{{ a.title }}{% endblock %}
+{% block content %}<h1>{{ a.title }}</h1>
+<p>{{ a.audit_type }} · framework {{ a.framework_code or '—' }} · auditor {{ a.auditor or '—' }} ·
+{{ a.start_date or '?' }} → {{ a.end_date or '?' }}</p>
+<p>Scope: {{ a.scope }}</p>{% if a.conclusion %}<p>Conclusion: {{ a.conclusion }}</p>{% endif %}
+<div class="cards"><div class="card"><span>Status</span><strong>{{ a.status }}</strong></div>
+<div class="card"><span>Pass rate</span><strong>{{ summary.pass_rate if summary.pass_rate is not none else 'n/a' }}%</strong>
+<em>{{ summary.tested }}/{{ summary.total }} tested</em></div>
+<div class="card"><span>Non-compliant</span><strong>{{ summary.non_compliant }}</strong></div></div>
+{% if transitions %}<form class="inline" method="post"><input type="hidden" name="action" value="status">
+<select name="status">{% for s in transitions %}<option>{{ s }}</option>{% endfor %}</select>
+<input name="conclusion" placeholder="Conclusion (when completing)">
+<button type="submit">Move</button></form>{% endif %}
+<h2>Assessments</h2>
+<table><tr><th>Control</th><th>Title</th><th>Result</th><th>Assessor</th><th>Date</th><th>Notes</th></tr>
+{% for s in assessments %}<tr><td>{{ s.control_code }}</td><td>{{ s.control_title }}</td>
+<td><span class="badge {{ s.result }}">{{ s.result }}</span></td>
+<td>{{ s.assessor }}</td><td>{{ s.assessed_date }}</td><td>{{ s.notes }}</td></tr>{% endfor %}</table>
+<h3>Record assessment</h3>
+<form class="form" method="post"><input type="hidden" name="action" value="assess">
+<label>Control <select name="control_id">{% for c in controls %}
+<option value="{{ c.id }}">{{ c.framework_code }} {{ c.code }} — {{ c.title }}</option>{% endfor %}</select></label>
+<label>Result <select name="result">{% for r in results %}<option>{{ r }}</option>{% endfor %}</select></label>
+<label>Assessor <input name="assessor"></label>
+<label>Notes <input name="notes"></label>
+<button type="submit">Record</button></form>{% endblock %}

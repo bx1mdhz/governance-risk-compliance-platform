@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}{{ f.code }}{% endblock %}
+{% block content %}<h1>{{ f.code }} — {{ f.name }}</h1>
+<p>Version {{ f.version or '—' }} · status {{ f.status }} · owner {{ f.owner or 'unassigned' }}</p>
+<p>{{ f.description }}</p>
+<div class="cards"><div class="card"><span>Compliance</span><strong>{{ score.compliance }}%</strong></div>
+<div class="card"><span>Implemented</span><strong>{{ score.implemented }}/{{ score.controls }}</strong></div>
+<div class="card"><span>Maturity</span><strong>{{ score.maturity }}/5</strong></div></div>
+<h2>Controls</h2>
+<table><tr><th>Code</th><th>Title</th><th>Category</th><th>Status</th><th>Priority</th><th>Owner</th></tr>
+{% for c in controls %}<tr><td>{{ c.code }}</td>
+<td><a href="{{ url_for('control_detail', control_id=c.id) }}">{{ c.title }}</a></td>
+<td>{{ c.category }}</td><td><span class="badge {{ c.implementation_status }}">{{ c.implementation_status }}</span></td>
+<td><span class="badge {{ c.priority }}">{{ c.priority }}</span></td><td>{{ c.owner }}</td></tr>{% endfor %}</table>
+<h2>Audits for this framework</h2>
+<ul>{% for a in audits %}<li><a href="{{ url_for('audit_detail', audit_id=a.id) }}">{{ a.title }}</a> — {{ a.status }}</li>{% endfor %}</ul>
+{% endblock %}

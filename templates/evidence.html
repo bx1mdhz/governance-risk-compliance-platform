@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Evidence{% endblock %}
+{% block content %}<h1>Evidence records</h1>
+<table><tr><th>Title</th><th>Control</th><th>Type</th><th>Reference</th><th>Collected</th><th>Expiry</th><th>Owner</th><th>State</th></tr>
+{% for e in evidence %}<tr><td>{{ e.title }}</td><td>{{ e.control_code or '—' }}</td>
+<td>{{ e.evidence_type }}</td><td>{{ e.reference }}</td><td>{{ e.collected_date }}</td>
+<td>{{ e.expiry_date }}</td><td>{{ e.owner }}</td>
+<td><span class="badge {{ states[e.id] }}">{{ states[e.id] }}</span></td></tr>{% endfor %}</table>
+{% if without %}<h2>Implemented controls without current evidence</h2>
+<ul>{% for c in without %}<li>{{ c.framework_code }} {{ c.code }} — {{ c.title }}</li>{% endfor %}</ul>{% endif %}
+<h2>Add evidence</h2>
+<form class="form" method="post">
+<label>Title <input name="title" required></label>
+<label>Control <select name="control_id"><option value="">— none —</option>
+{% for c in controls %}<option value="{{ c.id }}">{{ c.framework_code }} {{ c.code }}</option>{% endfor %}</select></label>
+<label>Type <select name="evidence_type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label>
+<label>Reference <input name="reference"></label>
+<label>Collected <input name="collected_date" type="date"></label>
+<label>Expiry <input name="expiry_date" type="date"></label>
+<label>Owner <input name="owner"></label>
+<button type="submit">Add evidence</button></form>{% endblock %}

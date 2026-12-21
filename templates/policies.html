@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Policies{% endblock %}
+{% block content %}<h1>Policies</h1>
+<form class="inline" method="get"><select name="status"><option value="">any status</option>
+{% for s in statuses %}<option>{{ s }}</option>{% endfor %}</select><button type="submit">Filter</button></form>
+<table><tr><th>Title</th><th>Category</th><th>Status</th><th>Version</th><th>Owner</th><th>Effective</th><th>Review</th><th></th></tr>
+{% for p in policies %}<tr{% if p.id in overdue_ids %} class="overdue"{% endif %}>
+<td><a href="{{ url_for('policy_detail', policy_id=p.id) }}">{{ p.title }}</a></td>
+<td>{{ p.category }}</td><td><span class="badge {{ p.status }}">{{ p.status }}</span></td>
+<td>{{ p.version }}</td><td>{{ p.owner }}</td><td>{{ p.effective_date }}</td><td>{{ p.review_date }}</td>
+<td>{% if p.id in overdue_ids %}<span class="badge overdue">review overdue</span>{% endif %}</td></tr>{% endfor %}</table>
+<h2>Add policy</h2>
+<form class="form" method="post">
+<label>Title <input name="title" required></label>
+<label>Category <select name="category">{% for cat in categories %}<option>{{ cat }}</option>{% endfor %}</select></label>
+<label>Version <input name="version" value="1.0"></label>
+<label>Owner <input name="owner"></label>
+<label>Review date <input name="review_date" type="date"></label>
+<label>Summary <input name="summary"></label>
+<button type="submit">Add policy</button></form>{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Controls{% endblock %}
+{% block content %}<h1>Controls</h1>
+<form class="inline" method="get">
+<input name="q" placeholder="Search code/title" value="{{ filters.get('q','') }}">
+<select name="status"><option value="">any status</option>
+{% for s in statuses %}<option {% if filters.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<select name="priority"><option value="">any priority</option>
+{% for p in priorities %}<option {% if filters.get('priority')==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+<select name="category"><option value="">any category</option>
+{% for cat in categories %}<option {% if filters.get('category')==cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select>
+<button type="submit">Filter</button></form>
+<table><tr><th>Framework</th><th>Code</th><th>Title</th><th>Category</th><th>Status</th><th>Maturity</th><th>Priority</th><th>Owner</th><th>Next review</th></tr>
+{% for c in controls %}<tr><td>{{ c.framework_code }}</td><td>{{ c.code }}</td>
+<td><a href="{{ url_for('control_detail', control_id=c.id) }}">{{ c.title }}</a></td>
+<td>{{ c.category }}</td><td><span class="badge {{ c.implementation_status }}">{{ c.implementation_status }}</span></td>
+<td>{{ c.maturity }}/5</td><td><span class="badge {{ c.priority }}">{{ c.priority }}</span></td>
+<td>{{ c.owner }}</td><td>{{ c.next_review_date }}</td></tr>{% endfor %}</table>
+<h2>Add control</h2>
+<form class="form" method="post">
+<label>Framework <select name="framework_id">{% for f in frameworks %}<option value="{{ f.id }}">{{ f.code }}</option>{% endfor %}</select></label>
+<label>Code <input name="code" required></label>
+<label>Title <input name="title" required></label>
+<label>Category <select name="category">{% for cat in categories %}<option>{{ cat }}</option>{% endfor %}</select></label>
+<label>Status <select name="implementation_status">{% for s in statuses %}<option>{{ s }}</option>{% endfor %}</select></label>
+<label>Maturity 0–5 <input name="maturity" type="number" min="0" max="5" value="0"></label>
+<label>Priority <select name="priority">{% for p in priorities %}<option>{{ p }}</option>{% endfor %}</select></label>
+<label>Owner <input name="owner"></label>
+<label>Test frequency <select name="test_frequency">{% for fr in frequencies %}<option>{{ fr }}</option>{% endfor %}</select></label>
+<label>Next review <input name="next_review_date" type="date"></label>
+<button type="submit">Add control</button></form>{% endblock %}

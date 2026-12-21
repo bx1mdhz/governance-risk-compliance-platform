@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Posture{% endblock %}
+{% block content %}<h1>Compliance posture</h1>
+<div class="cards">
+<div class="card"><span>Posture</span><strong>{{ m.posture.score }}/100</strong><em>grade {{ m.posture.grade }}</em></div>
+<div class="card"><span>Compliance (60%)</span><strong>{{ m.posture.compliance }}%</strong></div>
+<div class="card"><span>Policy health (15%)</span><strong>{{ m.posture.policy_health }}%</strong></div>
+<div class="card"><span>Evidence freshness (10%)</span><strong>{{ m.posture.evidence_freshness }}%</strong></div>
+<div class="card"><span>Risk health (15%)</span><strong>{{ m.posture.risk_health }}%</strong></div>
+<div class="card"><span>Overdue penalty</span><strong>−{{ m.posture.overdue_penalty }}</strong><em>{{ m.posture.overdue_tasks }} overdue task(s)</em></div>
+</div>
+<h2>Control status</h2>
+{% for status, n in m.control_status.items() %}
+<div class="bar-row"><span>{{ status }}</span><span>{{ '█' * n }}</span><span>{{ n }}</span></div>{% endfor %}
+<h2>Open residual risk levels</h2>
+<ul>{% for level, n in m.risk_levels.items() %}<li><span class="badge {{ level }}">{{ level }}</span> {{ n }}</li>{% endfor %}</ul>
+<h2>Gaps</h2>
+<h3>Controls due for review ({{ due_review|length }})</h3>
+<ul>{% for c in due_review %}<li>{{ c.framework_code }} {{ c.code }} — {{ c.title }} (review was {{ c.next_review_date }})</li>{% endfor %}</ul>
+<h3>Controls without an owner ({{ unowned|length }})</h3>
+<ul>{% for c in unowned %}<li>{{ c.framework_code }} {{ c.code }} — {{ c.title }}</li>{% endfor %}</ul>
+<h3>Implemented controls without current evidence ({{ no_evidence|length }})</h3>
+<ul>{% for c in no_evidence %}<li>{{ c.framework_code }} {{ c.code }} — {{ c.title }}</li>{% endfor %}</ul>
+<h3>Open risks without mitigating controls ({{ risks_no_controls|length }})</h3>
+<ul>{% for r in risks_no_controls %}<li>{{ r.title }} (residual {{ r.residual_score }})</li>{% endfor %}</ul>
+<h3>Policies overdue for review ({{ policies_overdue|length }})</h3>
+<ul>{% for p in policies_overdue %}<li>{{ p.title }} (review was {{ p.review_date }})</li>{% endfor %}</ul>
+{% endblock %}

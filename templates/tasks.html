@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Tasks{% endblock %}
+{% block content %}<h1>Remediation tasks</h1>
+<form class="inline" method="post"><input type="hidden" name="action" value="generate">
+<button type="submit">Generate tasks from gaps</button></form>
+<table><tr><th>Task</th><th>Source</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Due</th><th></th></tr>
+{% for t in tasks %}<tr{% if t.id in overdue_ids %} class="overdue"{% endif %}>
+<td><a href="{{ url_for('task_detail', task_id=t.id) }}">{{ t.title }}</a></td>
+<td>{{ t.source_type }}</td><td><span class="badge {{ t.priority }}">{{ t.priority }}</span></td>
+<td><span class="badge {{ t.status }}">{{ t.status }}</span></td>
+<td>{{ t.assignee }}</td><td>{{ t.due_date }}</td>
+<td>{% if t.id in overdue_ids %}<span class="badge overdue">overdue</span>{% endif %}</td></tr>{% endfor %}</table>
+<h2>Add task</h2>
+<form class="form" method="post">
+<label>Title <input name="title" required></label>
+<label>Priority <select name="priority">{% for p in priorities %}<option>{{ p }}</option>{% endfor %}</select></label>
+<label>Assignee <input name="assignee"></label>
+<label>Due date <input name="due_date" type="date"></label>
+<label>Detail <input name="detail"></label>
+<button type="submit">Add task</button></form>{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Audits{% endblock %}
+{% block content %}<h1>Audits &amp; assessments</h1>
+<table><tr><th>Title</th><th>Framework</th><th>Type</th><th>Status</th><th>Auditor</th><th>Tested</th><th>Pass rate</th></tr>
+{% for a in audits %}<tr><td><a href="{{ url_for('audit_detail', audit_id=a.id) }}">{{ a.title }}</a></td>
+<td>{{ a.framework_code or '—' }}</td><td>{{ a.audit_type }}</td>
+<td><span class="badge {{ a.status }}">{{ a.status }}</span></td><td>{{ a.auditor }}</td>
+<td>{{ summaries[a.id].tested }}/{{ summaries[a.id].total }}</td>
+<td>{{ summaries[a.id].pass_rate if summaries[a.id].pass_rate is not none else 'n/a' }}%</td></tr>{% endfor %}</table>
+<h2>Plan audit</h2>
+<form class="form" method="post">
+<label>Title <input name="title" required></label>
+<label>Framework <select name="framework_id"><option value="">— none —</option>
+{% for f in frameworks %}<option value="{{ f.id }}">{{ f.code }}</option>{% endfor %}</select></label>
+<label>Type <select name="audit_type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label>
+<label>Auditor <input name="auditor"></label>
+<label>Start date <input name="start_date" type="date"></label>
+<label>Scope <input name="scope"></label>
+<button type="submit">Plan audit</button></form>{% endblock %}

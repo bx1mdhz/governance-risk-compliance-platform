@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}{{ p.title }}{% endblock %}
+{% block content %}<h1>{{ p.title }}</h1><p>{{ p.summary }}</p>
+<table><tr><th>Category</th><td>{{ p.category }}</td><th>Status</th>
+<td><span class="badge {{ p.status }}">{{ p.status }}</span></td></tr>
+<tr><th>Version</th><td>{{ p.version }}</td><th>Owner</th><td>{{ p.owner or 'unassigned' }}</td></tr>
+<tr><th>Effective</th><td>{{ p.effective_date or '—' }}</td><th>Review</th><td>{{ p.review_date or '—' }}</td></tr></table>
+{% if transitions %}<h2>Change status</h2>
+<form class="inline" method="post"><select name="status">
+{% for s in transitions %}<option>{{ s }}</option>{% endfor %}</select>
+<button type="submit">Move</button></form>{% endif %}{% endblock %}
